@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Своя игра — Новогодний выпуск</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root{
+  --ink:#020b10;
+  --panel:#071c22;
+  --panel2:#0a2a28;
+  --gold:#e8c56a;
+  --gold-bright:#ffe9a8;
+  --gold-deep:#b8923a;
+  --teal:#0e5c52;
+  --teal2:#14806f;
+  --blue-cell:#153d6b;
+  --blue-cell2:#0d2a4d;
+  --text:#f7f1e3;
+  --muted:#9db8b0;
+  --danger:#c44552;
+  --radius:16px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:'Manrope',system-ui,sans-serif;
+  color:var(--text);
+  background:var(--ink);
+  background-image:
+    radial-gradient(ellipse 100% 60% at 50% -20%,#1a5c4a55,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 0% 50%,#5a1a2030,transparent 55%),
+    radial-gradient(ellipse 45% 35% at 100% 80%,#0a3a5035,transparent 50%),
+    linear-gradient(180deg,#031016 0%,#061f22 40%,#04141a 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+
+/* мягкий снег */
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.4;
+  background-image:
+    radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 30% 60%,#fff,transparent),
+    radial-gradient(1px 1px at 50% 30%,#fff,transparent),
+    radial-gradient(2px 2px at 70% 80%,#fff,transparent),
+    radial-gradient(1px 1px at 85% 15%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 95% 55%,#fff,transparent);
+  background-size:420px 280px;
+  animation:drift 22s linear infinite;
+}
+@keyframes drift{to{transform:translateY(280px)}}
+
+body:after{
+  content:"";position:fixed;left:0;right:0;top:0;height:5px;z-index:30;
+  background:linear-gradient(90deg,#8b1e2a,#d4a84b,#1a7a62,#d4a84b,#8b1e2a);
+  box-shadow:0 0 24px #d4a84b55;
+}
+
+header,section,main,footer,.overlay{position:relative;z-index:1}
+
+/* ===== HEADER ===== */
+header{text-align:center;padding:32px 16px 6px}
+h1{
+  margin:0;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(36px,7vw,64px);
+  font-weight:700;
+  letter-spacing:.18em;
+  color:var(--gold-bright);
+  text-shadow:0 0 40px #e8c56a33,0 2px 4px #000a;
+  position:relative;
+  display:inline-block;
+  padding:0 8px;
+}
+h1:before,h1:after{
+  content:"";
+  position:absolute;top:50%;width:48px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold));
+}
+h1:before{right:100%;margin-right:14px}
+h1:after{left:100%;margin-left:14px;background:linear-gradient(90deg,var(--gold),transparent)}
+.sub{
+  margin-top:8px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.42em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+
+/* ===== PLAYERS ===== */
+.players{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:14px;max-width:1100px;margin:20px auto 24px;padding:0 20px;
+}
+.player{
+  background:
+    linear-gradient(165deg,rgba(18,78,68,.95) 0%,rgba(6,32,36,.98) 100%);
+  border:1px solid rgba(232,197,106,.35);
+  border-radius:var(--radius);
+  padding:16px 14px 14px;
+  text-align:center;
+  box-shadow:
+    0 10px 28px #0006,
+    inset 0 1px 0 rgba(255,255,255,.08),
+    inset 0 -1px 0 rgba(0,0,0,.3);
+  position:relative;
+  transition:transform .2s,box-shadow .2s;
+}
+.player:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 36px #0007,0 0 24px #e8c56a18;
+}
+.player:before{
+  content:"";
+  position:absolute;top:0;left:12%;right:12%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  border-radius:2px;
+}
+.player input{
+  width:100%;background:transparent;border:0;
+  border-bottom:1px solid rgba(232,197,106,.25);
+  color:var(--gold-bright);text-align:center;
+  font-size:16px;font-weight:700;padding:4px;font-family:inherit;outline:none;
+}
+.player input:focus{border-bottom-color:var(--gold)}
+.score{
+  font-size:clamp(30px,4.2vw,44px);
+  font-weight:800;
+  color:var(--gold-bright);
+  margin:8px 0 4px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+  text-shadow:0 0 20px #e8c56a28;
+}
+.score-controls{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+.score-input{
+  width:86px;padding:7px 8px;font-size:13px;text-align:center;
+  background:rgba(0,0,0,.35);border:1px solid rgba(232,197,106,.3);
+  border-radius:8px;color:var(--text);font-family:inherit;
+}
+.score-btn{padding:7px 14px!important;font-size:12px!important;border-radius:8px}
+.score-btn.apply{
+  background:linear-gradient(180deg,#c94d58,#8e2a35)!important;
+  border-color:#e88a92!important;color:#fff!important;
+}
+
+main{max-width:1280px;margin:0 auto;padding:0 18px 50px}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  padding:11px 16px;margin:0 0 14px;
+  border-radius:12px;
+  background:rgba(8,36,40,.75);
+  border:1px solid rgba(232,197,106,.22);
+  backdrop-filter:blur(8px);
+}
+.round-title{
+  font-size:clamp(17px,2.5vw,24px);
+  font-weight:800;letter-spacing:.12em;
+  color:var(--gold-bright);
+}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+
+button{
+  border:1px solid rgba(232,197,106,.4);
+  border-radius:9px;
+  background:linear-gradient(180deg,#1a6b5a,#0d433c);
+  color:#f5eedc;
+  padding:10px 15px;
+  font-weight:700;font-family:inherit;font-size:13px;
+  cursor:pointer;
+  box-shadow:0 3px 10px #0004,inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .12s,filter .12s,box-shadow .12s;
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.35;cursor:not-allowed;transform:none}
+button.gold{
+  background:linear-gradient(180deg,#ffe7a0,#c9952e);
+  color:#1a2a24;border-color:#ffe7a0;
+  box-shadow:0 3px 12px #c9952e44,inset 0 1px 0 #fff8;
+}
+button.danger{
+  background:linear-gradient(180deg,#d04a56,#8a2230);
+  border-color:#e89aa0;color:#fff;
+}
+
+/* ===== BOARD ===== */
+.board{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+  padding:12px;
+  border-radius:18px;
+  background:
+    linear-gradient(145deg,rgba(6,28,32,.95),rgba(8,40,48,.92));
+  border:1px solid rgba(232,197,106,.28);
+  box-shadow:
+    0 20px 50px #0007,
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 0 0 1px rgba(0,0,0,.4);
+}
+
+.category{
+  min-height:76px;
+  padding:8px 6px;
+  border-radius:10px;
+  background:linear-gradient(160deg,#1a7a65 0%,#0c4a42 100%);
+  border:1px solid rgba(232,197,106,.45);
+  color:var(--gold-bright);
+  font-size:clamp(10px,1.25vw,14px);
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-align:center;
+  display:flex;align-items:center;justify-content:center;
+  text-shadow:0 1px 3px #0008;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 4px 12px #0004;
+  line-height:1.25;
+}
+
+.cell{
+  min-height:80px;
+  border-radius:10px;
+  border:1px solid rgba(120,170,220,.25);
+  background:
+    linear-gradient(165deg,#1a4f8c 0%,#123a6a 45%,#0c2a50 100%);
+  color:var(--gold-bright);
+  font-size:clamp(22px,2.7vw,32px);
+  font-weight:800;
+  font-family:inherit;
+  text-shadow:0 2px 8px #000a;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    inset 0 -2px 6px rgba(0,0,0,.25),
+    0 4px 14px #0004;
+  cursor:pointer;
+  padding:0;
+  transition:transform .15s,box-shadow .15s,border-color .15s,background .15s;
+}
+.cell:hover{
+  background:linear-gradient(165deg,#2568ad 0%,#1a4d85 50%,#123a66 100%);
+  border-color:rgba(232,197,106,.7);
+  transform:translateY(-3px) scale(1.03);
+  box-shadow:
+    0 10px 28px #0006,
+    0 0 24px rgba(232,197,106,.15),
+    inset 0 1px 0 rgba(255,255,255,.2);
+}
+.cell:active{transform:scale(.97)}
+.cell.used{visibility:hidden;pointer-events:none}
+
+.notice{
+  text-align:center;color:var(--muted);
+  margin:18px 0 0;font-size:12px;letter-spacing:.04em;opacity:.85;
+}
+
+/* ===== MODALS ===== */
+.overlay{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(2,8,12,.88);
+  backdrop-filter:blur(10px);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+}
+.overlay.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.modal{
+  width:min(760px,100%);
+  max-height:92vh;overflow:auto;
+  background:
+    radial-gradient(ellipse at 50% 0%,#1a6b58 0%,transparent 55%),
+    linear-gradient(165deg,#0d3d38 0%,#082830 50%,#051820 100%);
+  border:1.5px solid var(--gold);
+  border-radius:20px;
+  padding:28px 26px;
+  box-shadow:
+    0 30px 80px #000c,
+    0 0 60px rgba(232,197,106,.08),
+    inset 0 1px 0 rgba(255,255,255,.1);
+  animation:rise .28s ease;
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(16px) scale(.96)}
+  to{opacity:1;transform:none}
+}
+.modal h2{
+  margin:0 0 12px;text-align:center;
+  font-family:'Cormorant Garamond',Georgia,serif;
+  font-size:clamp(24px,4vw,34px);
+  color:var(--gold-bright);
+  letter-spacing:.06em;
+  text-shadow:0 2px 10px #0005;
+}
+.value{
+  text-align:center;color:var(--gold-deep);
+  font-size:12px;letter-spacing:.22em;font-weight:700;text-transform:uppercase;
+}
+.question,.final-question{
+  font-size:clamp(20px,3vw,28px);
+  text-align:center;line-height:1.4;margin:24px 0;
+  color:#fffaf0;font-weight:600;
+  text-shadow:0 2px 6px #0005;
+}
+.answer{
+  display:none;margin:14px 0;padding:16px;
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(232,197,106,.4);
+  border-radius:12px;text-align:center;
+  font-size:19px;color:var(--gold-bright);font-weight:600;
+}
+.answer.show{display:block;animation:fadeIn .2s ease}
+
+.editgrid{display:none!important}
+.editgrid.open{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+textarea,input[type=number]{
+  width:100%;background:rgba(0,0,0,.4);
+  border:1px solid rgba(232,197,106,.3);
+  color:var(--text);border-radius:10px;padding:11px;font:inherit;
+}
+textarea{min-height:78px;resize:vertical}
+.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 5px;letter-spacing:.08em;font-weight:700}
+
+.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.awards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.awards button{padding:12px 6px}
+
+.privacy-cover{
+  display:none;text-align:center;padding:22px;
+  margin:16px 0;border:1px dashed rgba(232,197,106,.5);
+  border-radius:12px;color:var(--gold-bright);font-weight:700;
+  letter-spacing:.1em;background:rgba(0,0,0,.3);
+}
+body.audience-mode #qAnswer:not(.show),
+body.audience-mode #finalAnswer:not(.show){display:none!important}
+body.audience-mode #qAnswer.show,
+body.audience-mode #finalAnswer.show{display:block!important}
+body.audience-mode .privacy-cover{display:block}
+body.audience-mode:has(#qAnswer.show) #privacyCover,
+body.audience-mode:has(#finalAnswer.show) #finalPrivacyCover{display:none!important}
+
+.mod-banner{
+  display:none;margin:14px 0;padding:20px 16px;
+  border:2px dashed #e88a9a;border-radius:14px;
+  background:linear-gradient(160deg,#4a1a28,#2a1018);
+  color:#ffd4dc;text-align:center;font-weight:800;
+  font-size:clamp(16px,2.4vw,22px);line-height:1.35;
+  box-shadow:0 0 40px #c4455244;
+}
+.mod-banner.show{display:block;animation:rise .3s ease}
+.mod-actions{display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mod-actions.show{display:grid}
+
+.super-intro{text-align:center;color:var(--muted);margin:12px 0 18px;line-height:1.5}
+.elimination{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.theme-card{
+  min-height:108px;border-radius:12px;padding:12px;
+  border:1px solid rgba(232,197,106,.4);
+  background:linear-gradient(160deg,#1a7a65,#0c4a42);
+  color:var(--gold-bright);font-weight:700;text-align:center;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  box-shadow:0 6px 16px #0004,inset 0 1px 0 rgba(255,255,255,.12);
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.theme-card:hover{
+  border-color:var(--gold-bright);transform:translateY(-4px);
+  box-shadow:0 12px 28px #0005,0 0 20px #e8c56a22;
+}
+.theme-card.removed{opacity:.12;filter:grayscale(1);pointer-events:none;text-decoration:line-through}
+.turn{color:var(--gold);font-size:17px;text-align:center;font-weight:700;margin:14px}
+.bet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bet-card{
+  background:rgba(0,0,0,.3);border:1px solid rgba(232,197,106,.3);
+  border-radius:12px;padding:14px;
+}
+.bet-card strong{display:block;text-align:center;margin-bottom:8px;color:var(--gold-bright)}
+.hidden{display:none!important}
+
+footer{text-align:center;color:#7a9e96;font-size:11px;padding:0 12px 28px;opacity:.75}
+
+@media(max-width:700px){
+  header{padding-top:24px}
+  h1:before,h1:after{display:none}
+  .players{gap:8px;padding:0 10px;margin:14px auto}
+  .player{padding:12px 8px}
+  .player input{font-size:13px}
+  .score{font-size:26px}
+  .category,.cell{min-height:60px}
+  .board{gap:5px;padding:7px}
+  .topbar{padding:10px}
+  .controls button{padding:8px 10px;font-size:11px}
+  .modal{padding:18px 14px}
+  .elimination{grid-template-columns:repeat(2,1fr)}
+  .theme-card:last-child{grid-column:span 2}
+  .editgrid.open,.bet-grid,.mod-actions.show{grid-template-columns:1fr}
+  .awards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><h1>СВОЯ ИГРА</h1><div class="sub">НОВОГОДНИЙ ВЫПУСК</div></header>
+<section class="players" id="players">
+  <div class="player">
+    <input aria-label="Имя первого игрока" value="Игрок 1" id="name0">
+    <div class="score" id="score0">0</div>
+    <div class="score-controls">
+      <input type="number" class="score-input" id="delta0" placeholder="±очки" title="Число: 100 добавить, −100 отнять">
+      <button type="button" class="score-btn apply" onclick="applyDelta(0)">ОК</button>
+    </div>
+  </div>
+  <div class="player">
+    <input aria-label="Имя второго игрока" value="Игрок 2" id="name1">
+    <div class="score" id="score1">0</div>
+    <div class="score-controls">
+      <input type="number" class="score-input" id="delta1" placeholder="±очки" title="Число: 100 добавить, −100 отнять">
+      <button type="button" class="score-btn apply" onclick="applyDelta(1)">ОК</button>
+    </div>
+  </div>
+  <div class="player">
+    <input aria-label="Имя третьего игрока" value="Игрок 3" id="name2">
+    <div class="score" id="score2">0</div>
+    <div class="score-controls">
+      <input type="number" class="score-input" id="delta2" placeholder="±очки" title="Число: 100 добавить, −100 отнять">
+      <button type="button" class="score-btn apply" onclick="applyDelta(2)">ОК</button>
+    </div>
+  </div>
+</section>
+<main>
+ <div class="topbar"><div class="round-title" id="roundTitle">РАУНД 1</div><div class="controls">
+   <button id="prevBtn" onclick="changeRound(-1)" disabled>← Назад</button>
+   <button id="nextBtn" class="gold" onclick="changeRound(1)">Следующий раунд →</button>
+   <button id="privacyBtn" onclick="toggleAudienceMode()">Скрыть ответы от игроков</button>
+   <button onclick="resetGame()" class="danger">Сбросить игру</button>
+ </div></div>
+ <div id="board" class="board"></div>
+ <div class="notice" id="notice">В каждом раунде спрятаны 2 модификатора — они выглядят как обычные ячейки. Откроете — узнаете эффект.</div>
+</main>
+<footer>Ведущий управляет игрой вручную. Нажмите на имя игрока, чтобы изменить его.</footer>
+
+<div class="overlay" id="questionOverlay">
+ <div class="modal">
+  <div class="value" id="qMeta"></div><h2 id="qCategory"></h2>
+  <div class="privacy-cover" id="privacyCover">ОТВЕТ СКРЫТ ОТ ИГРОКОВ</div>
+  <div class="mod-banner" id="modBanner"></div>
+  <div class="question" id="qText"></div>
+  <div class="answer" id="qAnswer"></div>
+  <div class="mod-actions" id="modActions"></div>
+  <div class="editgrid">
+   <div class="field"><label>ТЕКСТ ВОПРОСА (можно изменить)</label><textarea id="qEdit"></textarea></div>
+   <div class="field"><label>ПРАВИЛЬНЫЙ ОТВЕТ (можно изменить)</label><textarea id="aEdit"></textarea></div>
+  </div>
+  <div class="modal-actions" id="questionControls">
+   <button class="gold" onclick="toggleAnswer()">Показать / скрыть ответ</button>
+   <button onclick="toggleEdit()">Изменить вопрос / ответ</button>
+   <button onclick="closeQuestion()">Закрыть вопрос</button>
+  </div>
+  <div class="modal-actions edit-actions" id="editActions" style="display:none">
+   <button class="gold" onclick="saveQuestion()">Сохранить изменения</button>
+  </div>
+  <div class="awards" id="awardButtons"></div>
+  <div class="modal-actions" id="deductControls"><button class="danger" onclick="deductPoints()">Снять стоимость с игрока…</button></div>
+ </div>
+</div>
+
+<div class="overlay" id="superOverlay">
+ <div class="modal">
+  <h2>СУПЕРИГРА — ВЫБЕРИТЕ ТЕМУ</h2>
+  <div class="super-intro">Игроки по очереди убирают по одной теме. Нажмите на тему, которую хотите исключить.</div>
+  <div class="turn" id="superTurn"></div>
+  <div class="elimination" id="themeGrid"></div>
+  <div class="modal-actions"><button class="gold hidden" id="startFinalBtn" onclick="startFinal()">Перейти к финальному вопросу</button></div>
+ </div>
+</div>
+
+<div class="overlay" id="finalOverlay">
+ <div class="modal">
+  <h2>СУПЕРИГРА — ФИНАЛ</h2>
+  <div class="value" id="finalTopic"></div>
+  <p class="super-intro" id="betIntro">Ведущий записывает тайные ставки по очереди. После сохранения ставки скроются.</p>
+  <div class="bet-grid" id="betGrid"></div>
+  <div class="modal-actions" id="betControls">
+   <button class="gold" onclick="saveBets()">Сохранить и скрыть ставки</button>
+  </div>
+  <div id="betsLocked" class="hidden" style="text-align:center;margin:12px 0;color:var(--gold2);font-weight:700">
+    ✓ Ставки сохранены и скрыты
+  </div>
+  <div class="modal-actions" id="revealControls">
+   <button class="gold" onclick="revealFinal()" id="revealFinalBtn" disabled>Открыть финальный вопрос</button>
+  </div>
+  <div id="finalQuestionArea" class="hidden">
+   <div class="privacy-cover" id="finalPrivacyCover">ОТВЕТ СКРЫТ ОТ ИГРОКОВ</div>
+   <div class="final-question" id="finalQText"></div>
+   <div class="answer" id="finalAnswer"></div>
+   <div class="modal-actions">
+    <button class="gold" onclick="showFinalAnswer()">Показать / скрыть ответ</button>
+    <button class="gold" onclick="applyFinalResults()">Завершить игру и применить ставки</button>
+   </div>
+  </div>
+  <!-- скрытые поля — вопросы уже готовы -->
+  <textarea id="finalQEdit" class="hidden"></textarea>
+  <textarea id="finalAEdit" class="hidden"></textarea>
+ </div>
+</div>
+
+<script>
+const rounds = [
+  ["История","Рассада","Новый год","Рыбалка","Достопримечательности"],
+  ["Политика","Рандомные вопросы","Сургут","Цветы","Угадайка (возраст)"],
+  ["Тюмень","Кино","Дуолинго","Спорт","Напитки"]
+];
+
+const superThemes = ["История Нового года","Новогодние традиции","История СССР","Дед Мороз","Мировые традиции"];
+
+// Сложные финальные вопросы для каждой темы Суперигры
+const finalQuestions = {
+  "История Нового года": {
+    q: "В каком году Пётр I своим указом перенёс начало года на 1 января и повелел украшать дома еловыми ветвями?",
+    a: "1700 год"
+  },
+  "Новогодние традиции": {
+    q: "Как называется обычай в Испании есть 12 виноградин под бой курантов, и что они символизируют?",
+    a: "Las doce uvas de la suerte — 12 месяцев удачи в новом году"
+  },
+  "История СССР": {
+    q: "В каком году в СССР впервые официально отметили Новый год как государственный праздник после революции, и кто тогда был главой государства?",
+    a: "1935 год, Иосиф Сталин (указ о восстановлении ёлки)"
+  },
+  "Дед Мороз": {
+    q: "В каком городе находится официальная резиденция российского Деда Мороза, и в каком году она была открыта?",
+    a: "Великий Устюг, 1998 год"
+  },
+  "Мировые традиции": {
+    q: "В какой стране на Новый год принято выбрасывать из окон старую мебель и посуду, и как называется этот обычай?",
+    a: "Италия (особенно Неаполь), «выбрасывание старого» / «роковая ночь»"
+  }
+};
+
+const valuesByRound = [
+  [100,200,300,400,500],
+  [200,400,600,800,1000],
+  [300,600,900,1200,1500]
+];
+function getValues(){ return valuesByRound[currentRound]; }
+
+// 2 модификатора в каждом раунде (ключ = r-c-v)
+const modifiers = {
+  // Раунд 1
+  "0-1-300": { text: "ЗАБЕРИ 1000 БАЛЛОВ У ИГРОКА СЛЕВА", type: "steal_left_1000" },
+  "0-3-400": { text: "ОТДАШЬ ИГРОКУ СПРАВА 1000 БАЛЛОВ?", type: "give_right_1000" },
+  // Раунд 2
+  "1-0-600": { text: "ДЕРЖИ 1000 БАЛЛОВ", type: "keep_1000" },
+  "1-2-800": { text: "НАДО СПЕТЬ ЛЮБУЮ ПЕСНЮ: если споёте — +1000, если нет — −1000", type: "sing_1000" },
+  // Раунд 3
+  "2-1-900": { text: "У ИГРОКА СПРАВА ОТНИМАЕТСЯ 1000 БАЛЛОВ", type: "right_minus_1000" },
+  "2-4-600": { text: "ИГРОК ПОЛУЧАЕТ 1 БАЛЛ", type: "get_1" }
+};
+
+// Вопросы с нарастающей сложностью (100 — простые, 500 — сложные)
+const questions = {
+  // ========== РАУНД 1 ==========
+  // История
+  "0-0-100":{q:"Кто из русских царей перенёс начало года на 1 января?",a:"Пётр I"},
+  "0-0-200":{q:"В каком году в России впервые официально отметили Новый год 1 января?",a:"1700"},
+  "0-0-300":{q:"До Петра I с какого месяца на Руси начинался новый год?",a:"С сентября (с 1 сентября)"},
+  "0-0-400":{q:"В каком году в СССР вернули празднование Нового года с ёлкой после запрета?",a:"1935"},
+  "0-0-500":{q:"Какой указ Петра I повелел украшать дома еловыми, сосновыми и можжевеловыми ветвями на Новый год?",a:"Указ от 20 декабря 1699 года (о праздновании Нового года)"},
+
+  // Рассада
+  "0-1-100":{q:"В каком месяце обычно сеют рассаду томатов в средней полосе России?",a:"Март"},
+  "0-1-200":{q:"Какой овощ почти всегда выращивают через рассаду, а не прямым посевом в грунт?",a:"Томат (помидор) / перец / баклажан"},
+  "0-1-300":{q:"Что такое пикировка рассады?",a:"Пересадка сеянцев в большую ёмкость с прищипкой корня"},
+  "0-1-400":{q:"Какой температуры должна быть почва для высадки рассады огурцов в открытый грунт?",a:"Не ниже +15…+16 °C"},
+  "0-1-500":{q:"Почему рассаду томатов «закаливают» перед высадкой и сколько дней это обычно занимает?",a:"Чтобы адаптировать к солнцу, ветру и перепадам температур; 7–14 дней"},
+
+  // Новый год
+  "0-2-100":{q:"Как зовут внучку Деда Мороза?",a:"Снегурочка"},
+  "0-2-200":{q:"Какой салат традиционно готовят на Новый год в большинстве российских семей?",a:"Оливье"},
+  "0-2-300":{q:"В каком городе России главная государственная ёлка стоит на Красной площади?",a:"Москва"},
+  "0-2-400":{q:"В каком году в России впервые официально отметили Новый год 1 января по указу Петра I?",a:"1700"},
+  "0-2-500":{q:"Какой зверь по восточному календарю наступает в 2027 году?",a:"Коза / Овца (Красная Коза)"},
+
+  // Рыбалка
+  "0-3-100":{q:"Какая рыба чаще всего считается «царской» на праздничном столе?",a:"Осётр / сёмга / сёмга"},
+  "0-3-200":{q:"Что такое мормышка?",a:"Маленькая искусственная приманка для зимней ловли"},
+  "0-3-300":{q:"Какую рыбу чаще всего ловят на блесну со льда?",a:"Окунь / щука / судак"},
+  "0-3-400":{q:"Как называется снасть для ловли щуки на живца со льда?",a:"Жерлица"},
+  "0-3-500":{q:"В каком озере России обитает эндемичный вид — байкальский омуль?",a:"Озеро Байкал"},
+
+  // Достопримечательности
+  "0-4-100":{q:"Какая башня является главным символом Парижа?",a:"Эйфелева башня"},
+  "0-4-200":{q:"В каком городе находится Колизей?",a:"Рим"},
+  "0-4-300":{q:"Как называется дворец в Санкт-Петербурге, где расположен Эрмитаж?",a:"Зимний дворец"},
+  "0-4-400":{q:"Какой храм стоит на Красной площади и известен своими разноцветными куполами?",a:"Храм Василия Блаженного"},
+  "0-4-500":{q:"В какой стране находится древний город Мачу-Пикчу?",a:"Перу"},
+
+  // ========== РАУНД 2 (200–1000) ==========
+  // Политика
+  "1-0-200":{q:"Как называется глава государства в Российской Федерации?",a:"Президент"},
+  "1-0-400":{q:"Сколько палат входит в Федеральное Собрание РФ?",a:"Две"},
+  "1-0-600":{q:"В каком году была принята действующая Конституция Российской Федерации?",a:"1993"},
+  "1-0-800":{q:"Как называется нижняя палата российского парламента?",a:"Государственная Дума"},
+  "1-0-1000":{q:"Какой орган в США имеет право объявить импичмент президенту?",a:"Конгресс (Палата представителей возбуждает, Сенат рассматривает)"},
+
+  // Рандомные вопросы
+  "1-1-200":{q:"Сколько дней в високосном году?",a:"366"},
+  "1-1-400":{q:"Какой цвет получается при смешивании синего и жёлтого?",a:"Зелёный"},
+  "1-1-600":{q:"Как называется столица Австралии?",a:"Канберра"},
+  "1-1-800":{q:"Сколько пар хромосом у человека?",a:"23 пары (46 хромосом)"},
+  "1-1-1000":{q:"Какой химический элемент имеет обозначение Au и атомный номер 79?",a:"Золото"},
+
+  // Сургут
+  "1-2-200":{q:"В каком субъекте РФ находится город Сургут?",a:"Ханты-Мансийский автономный округ — Югра"},
+  "1-2-400":{q:"Какая крупная река протекает через Сургут?",a:"Обь"},
+  "1-2-600":{q:"Чем Сургут знаменит в экономике России?",a:"Добычей нефти и газа"},
+  "1-2-800":{q:"В каком году был основан Сургут?",a:"1594 (или 1593)"},
+  "1-2-1000":{q:"Как называется крупнейшая тепловая электростанция в Сургуте, одна из самых мощных в мире?",a:"Сургутская ГРЭС-2"},
+
+  // Цветы
+  "1-3-200":{q:"Какой цветок считается главным символом любви?",a:"Роза"},
+  "1-3-400":{q:"Какой цветок изображён на гербе Японии?",a:"Хризантема"},
+  "1-3-600":{q:"Как называется цветок, который в России часто называют «мимозой» и дарят на 8 марта?",a:"Акация серебристая"},
+  "1-3-800":{q:"Какой цветок раскрывается только ночью и пахнет особенно сильно в сумерках?",a:"Ночная фиалка / маттиола / энотера"},
+  "1-3-1000":{q:"Как называется наука, изучающая цветы и их классификацию?",a:"Антография / часть ботаники (флористика — искусство составления)"},
+
+  // Угадайка (возраст)
+  "1-4-200":{q:"Сколько лет было А. С. Пушкину в год его гибели (1837)?",a:"37"},
+  "1-4-400":{q:"В каком возрасте Юрий Гагарин совершил первый полёт в космос?",a:"27 лет"},
+  "1-4-600":{q:"Сколько лет было Петру I, когда он формально стал царём?",a:"10 лет"},
+  "1-4-800":{q:"В каком возрасте Лев Толстой начал работу над романом «Война и мир»?",a:"Около 35–36 лет"},
+  "1-4-1000":{q:"Сколько лет было Екатерине II, когда она взошла на престол в результате переворота 1762 года?",a:"33 года"},
+
+  // ========== РАУНД 3 (300–1500) ==========
+  // Тюмень
+  "2-0-300":{q:"В каком федеральном округе находится Тюмень?",a:"Уральский федеральный округ"},
+  "2-0-600":{q:"Какая река протекает через центр Тюмени?",a:"Тура"},
+  "2-0-900":{q:"Чем Тюмень известна в энергетике России?",a:"Центром нефтегазовой отрасли Западной Сибири"},
+  "2-0-1200":{q:"В каком году была основана Тюмень?",a:"1586"},
+  "2-0-1500":{q:"Как называется старейший каменный храм Сибири, расположенный в Тюмени?",a:"Троицкий монастырь / церковь Петра и Павла (принимается Троицкий)"},
+
+  // Кино
+  "2-1-300":{q:"Кто режиссёр фильма «Титаник»?",a:"Джеймс Кэмерон"},
+  "2-1-600":{q:"Как зовут главного героя «Матрицы»?",a:"Нео (Томас Андерсон)"},
+  "2-1-900":{q:"Какой советский фильм получил «Оскар» в 1981 году?",a:"Москва слезам не верит"},
+  "2-1-1200":{q:"Кто режиссёр советского фильма «Москва слезам не верит», получившего «Оскар»?",a:"Владимир Меньшов"},
+  "2-1-1500":{q:"Какой советский фильм получил «Оскар» в 1969 году как лучший фильм на иностранном языке?",a:"Война и мир (Сергей Бондарчук)"},
+
+  // Дуолинго (языки)
+  "2-2-300":{q:"Как сказать «привет» на английском?",a:"Hello / Hi"},
+  "2-2-600":{q:"Как сказать «спасибо» на французском?",a:"Merci"},
+  "2-2-900":{q:"Как сказать «доброе утро» на немецком?",a:"Guten Morgen"},
+  "2-2-1200":{q:"Как сказать «я тебя люблю» на итальянском?",a:"Ti amo"},
+  "2-2-1500":{q:"Как сказать «привет» на японском (неформально)?",a:"こんにちは (Конничива) / やあ (Яа) — принимается Конничива"},
+
+  // Спорт
+  "2-3-300":{q:"Сколько игроков в футбольной команде на поле одновременно (от одной команды)?",a:"11"},
+  "2-3-600":{q:"В каком виде спорта используют шайбу?",a:"Хоккей"},
+  "2-3-900":{q:"Как называется удар по мячу головой в футболе?",a:"Удар головой / хеддер"},
+  "2-3-1200":{q:"В каком году Россия принимала чемпионат мира по футболу?",a:"2018"},
+  "2-3-1500":{q:"Какая российская гимнастка удерживает рекорд по числу олимпийских медалей (18)?",a:"Лариса Латынина"},
+
+  // Напитки
+  "2-4-300":{q:"Какой напиток получают из ячменя и хмеля?",a:"Пиво"},
+  "2-4-600":{q:"Из листьев какого растения делают классический чай?",a:"Чайный куст (Camellia sinensis)"},
+  "2-4-900":{q:"Как называется коктейль из водки, томатного сока и специй?",a:"Кровавая Мэри"},
+  "2-4-1200":{q:"Какой горячий пряный напиток на основе вина традиционно пьют зимой?",a:"Глинтвейн"},
+  "2-4-1500":{q:"Как называется древний русский медовый напиток, который варили с пряностями и иногда хмелем?",a:"Сбитень / медовуха (сбитень точнее)"}
+};
+
+let scores = [0,0,0], currentRound = 0, currentCell = null, removed = [], eliminations = 0, bets = [0,0,0], finalRevealed = false, finalApplied = false;
+
+function key(r,c,v){ return `${r}-${c}-${v}`; }
+
+function getQuestion(r,c,v){
+  const k = key(r,c,v);
+  if(!questions[k]) questions[k] = {q:`Ведущий: добавьте вопрос по теме «${rounds[r][c]}» на ${v} очков.`, a:"Добавьте правильный ответ."};
+  return questions[k];
+}
+
+function toggleAudienceMode(){
+  document.body.classList.toggle("audience-mode");
+  const hidden = document.body.classList.contains("audience-mode");
+  document.getElementById("privacyBtn").textContent = hidden ? "Показать ответы ведущему" : "Скрыть ответы от игроков";
+}
+
+function renderBoard(){
+  document.getElementById("roundTitle").textContent = `РАУНД ${currentRound+1}`;
+  document.getElementById("prevBtn").disabled = currentRound === 0;
+  document.getElementById("nextBtn").textContent = currentRound === 2 ? "Перейти к Суперигре →" : "Следующий раунд →";
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  rounds[currentRound].forEach((cat,c)=>{
+    const head = document.createElement("div");
+    head.className = "category";
+    head.textContent = cat;
+    board.appendChild(head);
+  });
+  getValues().forEach(v => rounds[currentRound].forEach((cat,c)=>{
+    const b = document.createElement("button");
+    b.className = "cell";
+    b.textContent = v;
+    const k = key(currentRound,c,v);
+    if(questions[k]?.used) b.classList.add("used");
+    b.onclick = () => openQuestion(currentRound,c,v);
+    board.appendChild(b);
+  }));
+}
+
+function renderScores(){
+  scores.forEach((s,i) => document.getElementById("score"+i).textContent = s.toLocaleString("ru-RU"));
+}
+
+function applyDelta(playerIndex){
+  const el = document.getElementById("delta" + playerIndex);
+  const n = Number(el.value);
+  if(!Number.isFinite(n) || n === 0){
+    alert("Введите число: положительное — добавить очки, отрицательное — отнять (например −250).");
+    return;
+  }
+  scores[playerIndex] += Math.trunc(n);
+  el.value = "";
+  renderScores();
+}
+
+function changeRound(d){
+  if(d === 1 && currentRound === 2){ openSuper(); return; }
+  currentRound = Math.max(0, Math.min(2, currentRound + d));
+  renderBoard();
+}
+
+function openQuestion(r,c,v){
+  currentCell = {r,c,v};
+  const k = key(r,c,v);
+  const mod = modifiers[k];
+  const banner = document.getElementById("modBanner");
+  const modAct = document.getElementById("modActions");
+  const qText = document.getElementById("qText");
+  const qAnswer = document.getElementById("qAnswer");
+  const privacy = document.getElementById("privacyCover");
+  const editgrid = document.querySelector("#questionOverlay .editgrid");
+  const editActions = document.getElementById("editActions");
+  const awards = document.getElementById("awardButtons");
+
+  document.getElementById("qMeta").textContent = `РАУНД ${r+1} • ${v} ОЧКОВ`;
+  document.getElementById("qCategory").textContent = rounds[r][c];
+  qAnswer.classList.remove("show");
+  editgrid.classList.remove("open");
+  editActions.style.display = "none";
+  privacy.style.display = "";
+  awards.innerHTML = "";
+
+  const qControls = document.getElementById("questionControls");
+  const deductControls = document.getElementById("deductControls");
+
+  if(mod){
+    // Только модификатор — без вопроса
+    document.getElementById("qCategory").textContent = "МОДИФИКАТОР";
+    qText.textContent = "";
+    qAnswer.textContent = "";
+    privacy.style.display = "none";
+    editgrid.style.display = "none";
+    qControls.style.display = "none";
+    deductControls.style.display = "none";
+    banner.textContent = mod.text;
+    banner.classList.add("show");
+    modAct.innerHTML = "";
+    modAct.classList.add("show");
+    for(let i=0;i<3;i++){
+      const b = document.createElement("button");
+      b.className = "gold";
+      b.textContent = `Применить · ${playerName(i)}`;
+      b.onclick = () => applyModifier(i, mod.type);
+      modAct.appendChild(b);
+    }
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "Закрыть без применения";
+    closeBtn.onclick = () => { markUsedAndClose(); };
+    modAct.appendChild(closeBtn);
+  } else {
+    const item = getQuestion(r,c,v);
+    qText.textContent = item.q;
+    qAnswer.textContent = item.a;
+    document.getElementById("qEdit").value = item.q;
+    document.getElementById("aEdit").value = item.a;
+    banner.classList.remove("show");
+    banner.textContent = "";
+    modAct.classList.remove("show");
+    modAct.innerHTML = "";
+    editgrid.style.display = "";
+    qControls.style.display = "";
+    deductControls.style.display = "";
+    for(let i=0;i<3;i++){
+      const b = document.createElement("button");
+      b.className = "gold";
+      b.textContent = `+${v} · ${playerName(i)}`;
+      b.onclick = () => award(i);
+      awards.appendChild(b);
+    }
+  }
+  document.getElementById("questionOverlay").classList.add("show");
+}
+
+function markUsedAndClose(){
+  if(currentCell){
+    const item = getQuestion(currentCell.r, currentCell.c, currentCell.v);
+    item.used = true;
+  }
+  closeQuestion();
+  renderBoard();
+}
+
+function applyModifier(playerIndex, type){
+  const left = (playerIndex + 2) % 3;   // игрок слева
+  const right = (playerIndex + 1) % 3; // игрок справа
+  if(type === "steal_left_1000"){
+    scores[left] -= 1000;
+    alert(`${playerName(playerIndex)} забирает 1000 баллов у ${playerName(left)} (−1000).`);
+  } else if(type === "give_right_1000"){
+    scores[playerIndex] -= 1000;
+    scores[right] += 1000;
+    alert(`${playerName(playerIndex)} отдаёт 1000 баллов игроку справа — ${playerName(right)}.`);
+  } else if(type === "keep_1000"){
+    scores[playerIndex] += 1000;
+    alert(`${playerName(playerIndex)} получает 1000 баллов (держи!).`);
+  } else if(type === "sing_1000"){
+    const ok = confirm(`${playerName(playerIndex)} должен спеть песню.\nОК = спел (+1000)\nОтмена = не спел (−1000)`);
+    scores[playerIndex] += ok ? 1000 : -1000;
+    alert(ok ? `+1000 за песню!` : `−1000, песня не засчитана.`);
+  } else if(type === "right_minus_1000"){
+    scores[right] -= 1000;
+    alert(`У игрока справа (${playerName(right)}) отнимается 1000 баллов.`);
+  } else if(type === "get_1"){
+    scores[playerIndex] += 1;
+    alert(`${playerName(playerIndex)} получает целый 1 балл!`);
+  }
+  renderScores();
+  markUsedAndClose();
+}
+
+function playerName(i){ return document.getElementById("name"+i).value || `Игрок ${i+1}`; }
+
+function saveQuestion(){
+  const item = getQuestion(currentCell.r, currentCell.c, currentCell.v);
+  item.q = document.getElementById("qEdit").value;
+  item.a = document.getElementById("aEdit").value;
+  document.getElementById("qText").textContent = item.q;
+  document.getElementById("qAnswer").textContent = item.a;
+}
+
+function toggleAnswer(){
+  const ans = document.getElementById("qAnswer");
+  ans.classList.toggle("show");
+  // В режиме скрытия ответов убираем плашку, когда ответ показан ведущему
+  const cover = document.getElementById("privacyCover");
+  if(document.body.classList.contains("audience-mode")){
+    cover.style.display = ans.classList.contains("show") ? "none" : "block";
+  }
+}
+function toggleEdit(){
+  const grid = document.querySelector("#questionOverlay .editgrid");
+  const actions = document.getElementById("editActions");
+  const open = grid.classList.toggle("open");
+  actions.style.display = open ? "flex" : "none";
+}
+
+function award(i){
+  saveQuestion();
+  scores[i] += currentCell.v;
+  getQuestion(currentCell.r, currentCell.c, currentCell.v).used = true;
+  renderScores();
+  closeQuestion();
+  renderBoard();
+}
+
+function deductPoints(){
+  const who = prompt("Кому снять очки? Введите 1, 2 или 3:");
+  const i = Number(who) - 1;
+  if(i < 0 || i > 2 || !Number.isInteger(i)){ alert("Введите 1, 2 или 3."); return; }
+  saveQuestion();
+  scores[i] -= currentCell.v;
+  getQuestion(currentCell.r, currentCell.c, currentCell.v).used = true;
+  renderScores();
+  closeQuestion();
+  renderBoard();
+}
+
+function closeQuestion(){ document.getElementById("questionOverlay").classList.remove("show"); }
+
+function openSuper(){
+  removed = [];
+  eliminations = 0;
+  document.getElementById("superOverlay").classList.add("show");
+  renderSuper();
+}
+
+function renderSuper(){
+  const left = superThemes.filter(t => !removed.includes(t));
+  document.getElementById("superTurn").textContent = left.length === 1
+    ? "Последняя тема определена!"
+    : `Ход: ${playerName(eliminations % 3)} — уберите одну тему`;
+  const grid = document.getElementById("themeGrid");
+  grid.innerHTML = "";
+  superThemes.forEach(t => {
+    const d = document.createElement("div");
+    d.className = "theme-card" + (removed.includes(t) ? " removed" : "");
+    d.textContent = t;
+    d.onclick = () => removeTheme(t);
+    grid.appendChild(d);
+  });
+  document.getElementById("startFinalBtn").classList.toggle("hidden", left.length !== 1);
+}
+
+function removeTheme(t){
+  if(removed.includes(t) || superThemes.length - removed.length <= 1) return;
+  removed.push(t);
+  eliminations++;
+  renderSuper();
+}
+
+function startFinal(){
+  const topic = superThemes.find(t => !removed.includes(t));
+  document.getElementById("superOverlay").classList.remove("show");
+  document.getElementById("finalOverlay").classList.add("show");
+  document.getElementById("finalTopic").textContent = `ПОСЛЕДНЯЯ ТЕМА: ${topic}`;
+  document.getElementById("betGrid").innerHTML = "";
+  bets = [0,0,0];
+  finalRevealed = false;
+  finalApplied = false;
+
+  const fq = finalQuestions[topic] || {q:"Финальный вопрос.", a:"Ответ."};
+  document.getElementById("finalQEdit").value = fq.q;
+  document.getElementById("finalAEdit").value = fq.a;
+
+  for(let i=0;i<3;i++){
+    const div = document.createElement("div");
+    div.className = "bet-card";
+    div.id = "betCard"+i;
+    div.innerHTML = `<strong>${escapeHtml(playerName(i))}</strong><label class="field">Ставка в баллах<input type="number" min="0" step="1" id="bet${i}" value="0"></label>`;
+    document.getElementById("betGrid").appendChild(div);
+  }
+
+  document.getElementById("betControls").classList.remove("hidden");
+  document.getElementById("betsLocked").classList.add("hidden");
+  document.getElementById("revealFinalBtn").disabled = true;
+  document.getElementById("finalQuestionArea").classList.add("hidden");
+  document.getElementById("finalQText").textContent = "";
+  document.getElementById("finalAnswer").classList.remove("show");
+  document.getElementById("betIntro").textContent = "Ведущий записывает тайные ставки по очереди. После сохранения ставки скроются.";
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function saveBets(){
+  for(let i=0;i<3;i++){
+    const el = document.getElementById("bet"+i);
+    if(!el){ alert("Сначала введите ставки."); return; }
+    let n = Number(el.value);
+    if(!Number.isFinite(n) || n < 0){ alert(`Ставка игрока ${i+1} должна быть неотрицательным числом.`); return; }
+    bets[i] = Math.floor(n);
+  }
+  // Скрываем поля ставок — оставляем только имена
+  for(let i=0;i<3;i++){
+    const card = document.getElementById("betCard"+i);
+    if(card) card.innerHTML = `<strong>${escapeHtml(playerName(i))}</strong><div style="text-align:center;margin-top:10px;color:var(--muted);font-size:14px">••••••</div>`;
+  }
+  document.getElementById("betControls").classList.add("hidden");
+  document.getElementById("betsLocked").classList.remove("hidden");
+  document.getElementById("revealFinalBtn").disabled = false;
+  document.getElementById("betIntro").textContent = "Ставки скрыты. Можно открывать финальный вопрос.";
+}
+
+function revealFinal(){
+  if(document.getElementById("revealFinalBtn").disabled){
+    alert("Сначала сохраните ставки.");
+    return;
+  }
+  document.getElementById("finalQuestionArea").classList.remove("hidden");
+  document.getElementById("finalQText").textContent = document.getElementById("finalQEdit").value;
+  document.getElementById("finalAnswer").textContent = document.getElementById("finalAEdit").value;
+  document.getElementById("finalAnswer").classList.remove("show");
+  finalRevealed = true;
+}
+
+function showFinalAnswer(){
+  const ans = document.getElementById("finalAnswer");
+  ans.classList.toggle("show");
+  const cover = document.getElementById("finalPrivacyCover");
+  if(document.body.classList.contains("audience-mode")){
+    cover.style.display = ans.classList.contains("show") ? "none" : "block";
+  }
+}
+
+function applyFinalResults(){
+  if(finalApplied) return;
+  if(!finalRevealed){ alert("Сначала откройте финальный вопрос."); return; }
+  const result = prompt("Введите номера игроков, ответивших ПРАВИЛЬНО, через запятую (например: 1,3). Если никто — оставьте поле пустым.");
+  const correct = new Set((result||"").split(",").map(x => Number(x.trim())).filter(n => n >= 1 && n <= 3));
+  for(let i=0;i<3;i++) scores[i] += correct.has(i+1) ? bets[i] : -bets[i];
+  finalApplied = true;
+  renderScores();
+  alert("Суперигра завершена! Итоговые очки обновлены.");
+  document.getElementById("finalOverlay").classList.remove("show");
+}
+
+function resetGame(){
+  if(!confirm("Начать игру заново? Все очки, использованные вопросы, ставки и прогресс Суперигры будут сброшены. Имена игроков останутся.")) return;
+  scores = [0,0,0];
+  currentRound = 0;
+  currentCell = null;
+  Object.keys(questions).forEach(k => { if(questions[k]) questions[k].used = false; });
+  removed = [];
+  eliminations = 0;
+  bets = [0,0,0];
+  finalRevealed = false;
+  finalApplied = false;
+  document.getElementById("questionOverlay").classList.remove("show");
+  document.getElementById("superOverlay").classList.remove("show");
+  document.getElementById("finalOverlay").classList.remove("show");
+  document.body.classList.remove("audience-mode");
+  document.getElementById("privacyBtn").textContent = "Скрыть ответы от игроков";
+  document.getElementById("finalQuestionArea").classList.add("hidden");
+  document.getElementById("finalAnswer").classList.remove("show");
+  renderScores();
+  renderBoard();
+  document.getElementById("notice").textContent = "Новая игра началась. Чем выше стоимость — тем сложнее вопрос.";
+}
+
+renderBoard();
+renderScores();
+</script>
+</body>
+</html>
